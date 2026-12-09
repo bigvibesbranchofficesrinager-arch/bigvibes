@@ -31,7 +31,7 @@ function StayCard({ stay, featured, className }) {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-navy/95 via-navy/50 via-50% to-navy/5"
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-deep/90 via-navy-deep/55 via-55% to-navy-deep/5"
       />
 
       {stay.badge ? (
@@ -102,7 +102,7 @@ export default function HotelsHouseboats() {
           </QuoteButton>
         </div>
 
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 md:mt-10 lg:auto-rows-[16.5rem] lg:grid-cols-4 lg:gap-5">
+        <ul className="m-slider mt-6 grid gap-4 sm:grid-cols-2 md:mt-10 lg:auto-rows-[16.5rem] lg:grid-cols-4 lg:gap-5">
           {stays.map((stay, i) => (
             <StayCard key={stay.slug} stay={stay} featured={i === 0} className={`lg:min-h-0 ${layout[i] || ""}`} />
           ))}

@@ -1,11 +1,10 @@
-import { Search } from "lucide-react";
 import PackageCard from "@/components/PackageCard";
 import QuoteButton from "@/components/QuoteButton";
-import { packages, popularSearches } from "@/data/packages";
+import { packages } from "@/data/packages";
 
 export default function Packages() {
   return (
-    <section id="packages" aria-labelledby="packages-title" className="section-y bg-white">
+    <section id="packages" aria-labelledby="packages-title" className="bg-white pt-14 pb-10 md:pt-[4.5rem] md:pb-12">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
@@ -29,26 +28,6 @@ export default function Packages() {
           {packages.map((pkg) => (
             <PackageCard key={pkg.slug} pkg={pkg} />
           ))}
-        </div>
-
-        <div className="mt-10 rounded-2xl border border-line bg-ivory p-6 md:p-8">
-          <h3 className="flex items-center gap-2.5 font-sans text-base font-semibold tracking-normal text-navy">
-            <Search aria-hidden="true" className="size-4 text-orange" />
-            Popular searches
-          </h3>
-          <ul className="mt-4 flex flex-wrap gap-2.5" data-track-location="popular_searches">
-            {popularSearches.map((term) => (
-              <li key={term}>
-                <QuoteButton
-                  note={`Interested in: ${term}`}
-                  cta="popular_search"
-                  className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-sm text-navy transition-colors hover:border-orange hover:text-navy"
-                >
-                  {term}
-                </QuoteButton>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>

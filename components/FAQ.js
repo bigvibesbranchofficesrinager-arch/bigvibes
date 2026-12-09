@@ -58,7 +58,7 @@ export default function FAQ({ items }) {
                 key={item.question}
                 className={`rounded-2xl border transition-[background-color,border-color,box-shadow] duration-300 ${
                   isOpen
-                    ? "border-orange/60 bg-white shadow-[0_18px_40px_-26px_rgb(20_43_59/0.35)]"
+                    ? "border-orange/60 bg-white shadow-[0_18px_40px_-26px_rgb(22_48_122/0.35)]"
                     : "border-line bg-ivory hover:border-orange/40"
                 }`}
               >

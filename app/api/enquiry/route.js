@@ -53,7 +53,7 @@ function formatEnquiry(enquiry) {
   const rows = [
     ["Name", enquiry.name],
     ["Mobile", `+91 ${enquiry.phone}`],
-    ["Travel date", enquiry.travelDate],
+    ["Travel date", enquiry.travelDate || "Not given"],
     ["Travellers", enquiry.travellers || "Not given"],
     ["Package", enquiry.packageLabel || "Not given"],
     ["Message", enquiry.message || "-"],
@@ -63,7 +63,7 @@ function formatEnquiry(enquiry) {
   const html = `<h2>New Kashmir enquiry</h2><table cellpadding="6">${rows
     .map(([k, v]) => `<tr><td><b>${escapeHtml(k)}</b></td><td>${escapeHtml(v).replace(/\n/g, "<br>")}</td></tr>`)
     .join("")}</table>`;
-  const subject = `New enquiry: ${enquiry.name}${enquiry.travellers ? `, ${enquiry.travellers} pax` : ""}, ${enquiry.travelDate}`;
+  const subject = `New enquiry: ${enquiry.name}${enquiry.travellers ? `, ${enquiry.travellers} pax` : ""}${enquiry.travelDate ? `, ${enquiry.travelDate}` : ""}`;
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
   return { subject, html, text };
 }
@@ -166,7 +166,7 @@ export async function POST(request) {
     return json({ ok: false, message: "Your enquiry could not be verified. Wait a moment and send it again." }, 400);
   }
 
-  const { valid, errors, data } = validateEnquiry(body, allowedPackages);
+  const { valid, errors, data } = validateEnquiry(body, allowedPackages, { requireDate: false });
   if (!valid) {
     return json({ ok: false, errors, message: "Some details need attention. Check the highlighted fields." }, 422);
   }

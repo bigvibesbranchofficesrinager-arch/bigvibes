@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #142b3b;
-  --color-navy-deep: #0f2130;
-  --color-ivory: #f8f6f0;
-  --color-gold: #c5a46d;
+  --color-navy: #16307a; /* deep logo blue: dark sections, headings */
+  --color-navy-deep: #0e1f52;
+  --color-ivory: #f5f7fc; /* light blue-white surface */
+  --color-gold: #f29a1f; /* accents now use the logo orange */
   --color-orange: #f29a1f; /* logo orange, used for primary buttons */
-  --color-gold-deep: #8a6a36; /* gold tone dark enough for text on light backgrounds */
-  --color-ink: #263238;
-  --color-muted: #5b6770;
-  --color-line: #e5dfd3;
+  --color-gold-deep: #b25f00; /* orange dark enough for text on light backgrounds */
+  --color-ink: #1f2a44;
+  --color-muted: #5a6478;
+  --color-line: #e3e7f0;
 
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
@@ -163,7 +163,7 @@
   .field:focus {
     outline: none;
     border-color: var(--color-navy);
-    box-shadow: 0 0 0 3px rgb(197 164 109 / 0.35);
+    box-shadow: 0 0 0 3px rgb(242 154 31 / 0.35);
   }
   .field[aria-invalid="true"] {
     border-color: #b3261e;
@@ -201,5 +201,30 @@ html:has(#quote-dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   #quote-dialog {
     animation: none;
+  }
+}
+
+/* Mobile swipe slider: cards scroll sideways below md, grid above.
+   Unlayered so it overrides grid utilities on small screens only. */
+@media (max-width: 767.98px) {
+  .m-slider {
+    display: flex;
+    gap: 0.875rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    scroll-padding-inline: 1.25rem;
+    padding-bottom: 0.25rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .m-slider::-webkit-scrollbar {
+    display: none;
+  }
+  .m-slider > * {
+    flex: 0 0 86%;
+    min-width: 0;
+    scroll-snap-align: start;
   }
 }

@@ -1,5 +1,6 @@
-import { Star } from "lucide-react";
+import { ExternalLink, MapPin, Navigation, Phone, Star } from "lucide-react";
 import { getGoogleReviews } from "@/lib/googleReviews";
+import { googleProfile, site } from "@/lib/site";
 
 function GoogleMark({ className = "size-6" }) {
   return (
@@ -12,110 +13,181 @@ function GoogleMark({ className = "size-6" }) {
   );
 }
 
-function Stars({ value, className = "size-4" }) {
+// Google-style yellow stars, with a partly filled last star for e.g. 4.8.
+function Stars({ value, className = "size-5" }) {
   return (
     <span className="flex gap-0.5" aria-hidden="true">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Star
-          key={i}
-          className={`${className} ${i <= Math.round(value) ? "fill-gold text-gold" : "fill-line text-line"}`}
-        />
-      ))}
+      {[1, 2, 3, 4, 5].map((i) => {
+        const fill = Math.max(0, Math.min(1, value - (i - 1)));
+        return (
+          <span key={i} className="relative inline-block">
+            <Star className={`${className} fill-line text-line`} />
+            {fill > 0 ? (
+              <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+                <Star className={`${className} fill-[#FBBC04] text-[#FBBC04]`} />
+              </span>
+            ) : null}
+          </span>
+        );
+      })}
     </span>
   );
 }
 
-// Shows live data from the Google Places API only. Never shows invented numbers.
+// Lightweight map illustration (pure CSS/SVG, no Google Maps embed) so the
+// page stays fast. "Get directions" opens the real listing in Google Maps.
+function MapPanel() {
+  return (
+    <div className="relative isolate flex min-h-[11rem] flex-col justify-end overflow-hidden bg-navy p-5 text-white md:min-h-0 md:p-6">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 opacity-60 [background-image:linear-gradient(rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:2rem_2rem]"
+      />
+      <svg aria-hidden="true" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 size-full">
+        <path d="M-20 150 C80 130 140 190 230 150 S360 70 430 100" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="14" />
+        <path d="M250 -20 C270 80 240 160 300 230 S350 300 340 330" fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="8" />
+        <ellipse cx="80" cy="280" rx="120" ry="50" fill="rgb(111 168 255 / 0.18)" />
+      </svg>
+      <div aria-hidden="true" className="absolute top-6 right-8">
+        <span className="absolute top-1/2 left-1/2 size-14 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-orange/30 [animation-duration:2.4s] motion-reduce:hidden" />
+        <MapPin className="relative size-10 fill-orange text-navy drop-shadow-lg" strokeWidth={1.5} />
+      </div>
+
+      <p className="text-xs font-semibold tracking-wide text-orange uppercase">Visit our office</p>
+      <p className="mt-1 leading-snug font-semibold">Munawara Abad, {site.location.locality}</p>
+      <a
+        href={googleProfile.directionsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cta="gmb_directions"
+        className="btn btn-gold mt-3.5 min-h-10 self-start px-5 text-sm"
+      >
+        <Navigation aria-hidden="true" className="size-4" /> Get directions
+      </a>
+    </div>
+  );
+}
+
+// Google Business Profile section. Uses live Places API data when configured,
+// otherwise the snapshot in lib/site.js copied from the real profile.
 export default async function GoogleReviews() {
-  const data = await getGoogleReviews();
-  const profileUrl = data?.mapsUrl || process.env.NEXT_PUBLIC_GOOGLE_REVIEWS_URL || null;
-
-  if (!data) {
-    if (!profileUrl) return null;
-    return (
-      <section aria-label="Google reviews" className="border-b border-line bg-white">
-        <div className="container-x flex flex-col items-start justify-between gap-4 py-8 sm:flex-row sm:items-center">
-          <p className="flex items-center gap-3 text-navy">
-            <GoogleMark />
-            See what travellers say about Big Vibes on Google.
-          </p>
-          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline min-h-11">
-            Read Google reviews
-          </a>
-        </div>
-      </section>
-    );
-  }
-
-  const reviews = data.reviews.slice(0, 3);
-  const ratingText = data.rating.toFixed(1);
+  const live = await getGoogleReviews();
+  const rating = live?.rating ?? googleProfile.rating;
+  const total = live?.total ?? googleProfile.reviewCount;
+  const profileUrl = live?.mapsUrl || googleProfile.profileUrl;
+  const reviews = live?.reviews.slice(0, 3) || [];
+  const ratingText = rating.toFixed(1);
 
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="section-y border-t border-line bg-white">
-      <div className="container-x grid gap-12 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-16">
-        <div>
-          <h2 id="reviews-title" className="text-title">Google reviews</h2>
-          <div className="mt-8 flex items-center gap-4">
-            <GoogleMark className="size-10" />
-            <div>
-              <p className="text-5xl leading-none font-bold text-navy">{ratingText}</p>
-              <div className="mt-2" role="img" aria-label={`Rated ${ratingText} out of 5`}>
-                <Stars value={data.rating} />
-              </div>
-            </div>
-          </div>
-          <p className="mt-4 text-muted">
-            Based on {data.total.toLocaleString("en-IN")} Google {data.total === 1 ? "review" : "reviews"}
-          </p>
-          {profileUrl ? (
-            <a
-              href={profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline mt-8 min-h-11"
-            >
-              Read all reviews on Google
-            </a>
-          ) : null}
-        </div>
+    <section
+      id="reviews"
+      aria-labelledby="reviews-title"
+      data-track-location="google_profile"
+      className="bg-ivory py-8 md:py-10"
+    >
+      <div className="container-x">
+        <h2 id="reviews-title" className="sr-only">
+          Big Vibes Tour and Travels on Google: rated {ratingText} out of 5
+        </h2>
 
-        <ul className="grid gap-5 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-          {reviews.map((r) => (
-            <li key={r.id} className="flex flex-col rounded-lg border border-line bg-ivory p-6">
-              <div role="img" aria-label={`${r.rating} out of 5 stars`}>
-                <Stars value={r.rating} />
-              </div>
-              <blockquote className="mt-4 line-clamp-[8] flex-1 text-[0.9375rem] text-ink">
-                {r.text}
-              </blockquote>
-              <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
-                {r.authorPhoto ? (
-                  // Google-hosted avatar; plain <img> keeps attribution as served
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={r.authorPhoto}
-                    alt=""
-                    width="36"
-                    height="36"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="size-9 rounded-full"
-                  />
-                ) : null}
-                <div className="text-sm">
-                  {r.authorUrl ? (
-                    <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy hover:underline">
-                      {r.author}
-                    </a>
-                  ) : (
-                    <span className="font-semibold text-navy">{r.author}</span>
-                  )}
-                  {r.time ? <p className="text-muted">{r.time}</p> : null}
+        <div className="grid overflow-hidden rounded-3xl border border-line bg-white shadow-[0_24px_50px_-34px_rgb(22_48_122/0.45)] md:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
+          <div className="p-5 md:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-ivory ring-1 ring-line">
+                  <GoogleMark className="size-6" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-lg leading-tight md:text-xl">{site.name}</h3>
+                  <p className="text-sm text-muted">{googleProfile.category}</p>
                 </div>
               </div>
-            </li>
-          ))}
-        </ul>
+
+              <div className="flex items-center gap-3">
+                <p className="text-[2.75rem] leading-none font-bold tracking-tight text-navy">{ratingText}</p>
+                <div>
+                  <div role="img" aria-label={`Rated ${ratingText} out of 5 on Google`}>
+                    <Stars value={rating} className="size-5" />
+                  </div>
+                  <a
+                    href={profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cta="gmb_review_count"
+                    className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[#1a5dd8] hover:underline"
+                  >
+                    {total.toLocaleString("en-IN")} Google reviews
+                    <ExternalLink aria-hidden="true" className="size-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-col gap-4 border-t border-line pt-5 lg:flex-row lg:items-center lg:justify-between">
+              <p className="flex items-start gap-2 text-sm text-ink">
+                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-orange" />
+                <span>{site.location.full}</span>
+              </p>
+              <div className="flex shrink-0 gap-2.5">
+                <a
+                  href={profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cta="gmb_read_reviews"
+                  className="btn btn-navy min-h-10 flex-1 px-4 text-sm whitespace-nowrap sm:flex-none"
+                >
+                  <GoogleMark className="size-4 rounded-full bg-white p-px" /> Read reviews
+                </a>
+                <a href={site.phoneHref} data-cta="gmb_call" className="btn btn-outline min-h-10 px-4 text-sm">
+                  <Phone aria-hidden="true" className="size-4" /> Call
+                </a>
+              </div>
+            </div>
+            {!live ? (
+              <p className="mt-3 text-xs text-muted">Rating as shown on Google, {googleProfile.asOf}.</p>
+            ) : null}
+          </div>
+
+          <MapPanel />
+        </div>
+
+        {reviews.length ? (
+          <ul className="m-slider mt-5 grid gap-5 md:grid-cols-3">
+            {reviews.map((r) => (
+              <li key={r.id} className="flex flex-col rounded-2xl border border-line bg-white p-6">
+                <div role="img" aria-label={`${r.rating} out of 5 stars`}>
+                  <Stars value={r.rating} className="size-4" />
+                </div>
+                <blockquote className="mt-4 line-clamp-[8] flex-1 text-[0.9375rem] text-ink">{r.text}</blockquote>
+                <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+                  {r.authorPhoto ? (
+                    // Google-hosted avatar; plain <img> keeps attribution as served
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={r.authorPhoto}
+                      alt=""
+                      width="36"
+                      height="36"
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="size-9 rounded-full"
+                    />
+                  ) : null}
+                  <div className="text-sm">
+                    {r.authorUrl ? (
+                      <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy hover:underline">
+                        {r.author}
+                      </a>
+                    ) : (
+                      <span className="font-semibold text-navy">{r.author}</span>
+                    )}
+                    {r.time ? <p className="text-muted">{r.time}</p> : null}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </section>
   );

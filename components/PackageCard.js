@@ -6,7 +6,7 @@ import { formatPrice } from "@/data/packages";
 import { whatsappLink } from "@/lib/site";
 
 export default function PackageCard({ pkg }) {
-  const price = formatPrice(pkg.price);
+  const price = formatPrice(pkg.price, { unit: false });
   const hasDestinations = pkg.destinations.length > 0;
   const hasInclusions = pkg.inclusions.length > 0;
   const waMessage = `Hello Big Vibes, I'm interested in the ${pkg.title}. Please share the details and price.`;
@@ -14,7 +14,7 @@ export default function PackageCard({ pkg }) {
   return (
     <article
       data-track-location={`package_${pkg.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_2px_4px_rgb(20_43_59/0.03)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_28px_50px_-28px_rgb(20_43_59/0.45)]"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgb(22_48_122/0.08),0_14px_32px_-12px_rgb(22_48_122/0.28)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_2px_6px_rgb(22_48_122/0.1),0_28px_50px_-20px_rgb(22_48_122/0.45)]"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-ivory">
         <Image
@@ -24,7 +24,7 @@ export default function PackageCard({ pkg }) {
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/10 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep/85 via-navy-deep/25 via-40% to-transparent" />
 
         <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-navy shadow-sm">
@@ -106,7 +106,10 @@ export default function PackageCard({ pkg }) {
               {price ? (
                 <>
                   <p className="text-xs text-muted">Starting from</p>
-                  <p className="text-xl font-bold text-navy">{price}</p>
+                  <p className="mt-0.5 whitespace-nowrap text-navy">
+                    <span className="text-[1.375rem] font-bold tracking-tight">{price}</span>
+                    <span className="text-xs text-muted"> /person</span>
+                  </p>
                 </>
               ) : (
                 <>

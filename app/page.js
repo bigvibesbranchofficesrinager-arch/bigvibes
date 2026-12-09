@@ -9,6 +9,7 @@ import WhyChooseUs from "@/components/WhyChooseUs";
 import Testimonials from "@/components/Testimonials";
 import FAQ from "@/components/FAQ";
 import EnquirySection from "@/components/EnquirySection";
+import KashmirSearches from "@/components/KashmirSearches";
 import FloatingActions from "@/components/FloatingActions";
 import QuoteModal from "@/components/QuoteModal";
 import Footer from "@/components/Footer";
@@ -32,6 +33,7 @@ export default function HomePage() {
         {testimonials.length > 0 ? <Testimonials items={testimonials} /> : null}
         <FAQ items={faqs} />
         <EnquirySection />
+        <KashmirSearches />
       </main>
       <Footer />
       <FloatingActions />

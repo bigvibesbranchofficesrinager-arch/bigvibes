@@ -24,9 +24,9 @@ export const packages = [
     places: ["Srinagar", "Gulmarg", "Pahalgam"],
     destinations: [],
     inclusions: [],
-    price: { amount: null, unit: "per person" }, // <- write the price here, e.g. amount: 14999
-    image: "/images/pkg-family.webp",
-    imageAlt: "Kashmir family tour package: Lidder river at Betaab Valley, Pahalgam",
+    price: { amount: 14999, unit: "per person" }, // starting price, edit as needed
+    image: "/images/pkg-family-winter-gondola.webp",
+    imageAlt: "Kashmir family tour package: snowy valley with a gondola, river and wooden cottages in winter",
   },
   {
     slug: "honeymoon",
@@ -39,9 +39,9 @@ export const packages = [
     places: ["Dal Lake", "Gulmarg", "Pahalgam"],
     destinations: [],
     inclusions: [],
-    price: { amount: null, unit: "per person" }, // <- write the price here, e.g. amount: 14999
-    image: "/images/pkg-honeymoon.webp",
-    imageAlt: "Kashmir honeymoon package: shikara among houseboats on Dal Lake, Srinagar",
+    price: { amount: 17999, unit: "per person" }, // starting price, edit as needed
+    image: "/images/pkg-honeymoon-dal-lake.webp",
+    imageAlt: "Kashmir honeymoon package: couple watching the sunset over Dal Lake with a shikara and mountains",
   },
   {
     slug: "luxury",
@@ -54,9 +54,9 @@ export const packages = [
     places: ["Srinagar", "Gulmarg", "Pahalgam", "Sonamarg"],
     destinations: [],
     inclusions: [],
-    price: { amount: null, unit: "per person" }, // <- write the price here, e.g. amount: 14999
-    image: "/images/pkg-luxury.webp",
-    imageAlt: "Kashmir luxury tour package: Krishansar Lake near Sonamarg",
+    price: { amount: 24999, unit: "per person" }, // starting price, edit as needed
+    image: "/images/pkg-luxury-snow-view.webp",
+    imageAlt: "Kashmir luxury tour package: tea on a wooden veranda facing snow-covered mountains",
   },
   {
     slug: "budget",
@@ -69,7 +69,7 @@ export const packages = [
     places: ["Srinagar", "Gulmarg", "Pahalgam"],
     destinations: [],
     inclusions: [],
-    price: { amount: null, unit: "per person" }, // <- write the price here, e.g. amount: 14999
+    price: { amount: 12999, unit: "per person" }, // starting price, edit as needed
     image: "/images/pkg-budget.webp",
     imageAlt: "Kashmir budget tour package: green meadows of Gulmarg",
   },
@@ -84,9 +84,9 @@ export const packages = [
     places: ["Srinagar", "Gulmarg", "Pahalgam", "Sonamarg"],
     destinations: [],
     inclusions: [],
-    price: { amount: null, unit: "per person" }, // <- write the price here, e.g. amount: 14999
-    image: "/images/pkg-5n6d.webp",
-    imageAlt: "Kashmir 5 nights 6 days package: shikara past houseboats on Dal Lake",
+    price: { amount: 16999, unit: "per person" }, // starting price, edit as needed
+    image: "/images/pkg-5n6d-snow-river.webp",
+    imageAlt: "Kashmir 5 nights 6 days package: river and wooden cottages in a snow-covered valley",
   },
   {
     slug: "6n7d",
@@ -99,9 +99,9 @@ export const packages = [
     places: ["Srinagar", "Gulmarg", "Pahalgam", "Sonamarg", "Doodhpathri"],
     destinations: [],
     inclusions: [],
-    price: { amount: null, unit: "per person" }, // <- write the price here, e.g. amount: 14999
-    image: "/images/pkg-6n7d.webp",
-    imageAlt: "Kashmir 6 nights 7 days package: meadows of Doodhpathri",
+    price: { amount: 19999, unit: "per person" }, // starting price, edit as needed
+    image: "/images/pkg-6n7d-spring-meadow.webp",
+    imageAlt: "Kashmir 6 nights 7 days package: green meadow by a mountain stream in spring",
   },
 ];
 
@@ -111,26 +111,12 @@ export const packageOptions = [
   { value: "not-sure", label: "Not sure yet" },
 ];
 
-// Search phrases shown as "Popular searches" under the packages grid.
-export const popularSearches = [
-  "Kashmir Tour Packages",
-  "Kashmir Holiday Packages",
-  "Kashmir Family Tour Packages",
-  "Kashmir Honeymoon Packages",
-  "Kashmir Packages for Couple",
-  "Srinagar Tour Packages",
-  "Gulmarg Tour Package",
-  "Pahalgam Tour Package",
-  "Kashmir Houseboat Booking",
-  "Kashmir Tour Package Price",
-];
-
-export function formatPrice(price) {
+export function formatPrice(price, { unit = true } = {}) {
   if (!price || typeof price.amount !== "number") return null;
   const amount = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(price.amount);
-  return price.unit ? `${amount} ${price.unit}` : amount;
+  return unit && price.unit ? `${amount} ${price.unit}` : amount;
 }

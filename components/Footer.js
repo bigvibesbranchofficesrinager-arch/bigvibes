@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { packages } from "@/data/packages";
-import { navLinks, site } from "@/lib/site";
+import { googleProfile, navLinks, site } from "@/lib/site";
 
 async function CopyrightYear() {
   "use cache";
@@ -33,6 +33,12 @@ export default function Footer({ linkBase = "" }) {
             <li>
               <a href={`${linkBase}#faq`} className="hover:text-gold">FAQs</a>
             </li>
+            <li>
+              <Link href="/privacy-policy" className="hover:text-gold">Privacy Policy</Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-gold">Terms &amp; Conditions</Link>
+            </li>
           </ul>
         </nav>
 
@@ -63,7 +69,11 @@ export default function Footer({ linkBase = "" }) {
             <p className="break-all">
               <a href={`mailto:${site.email}`} className="hover:text-gold">{site.email}</a>
             </p>
-            <p>{site.location.display}</p>
+            <p>
+              <a href={googleProfile.profileUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
+                {site.location.full}
+              </a>
+            </p>
           </address>
         </div>
       </div>
@@ -72,6 +82,17 @@ export default function Footer({ linkBase = "" }) {
         <div className="container-x flex flex-col gap-3 py-6 text-sm text-white/55 md:flex-row md:items-center md:justify-between">
           <p>
             © <CopyrightYear /> {site.name}. All rights reserved.
+          </p>
+          <p className="text-base text-white/70">
+            Created by{" "}
+            <a
+              href="https://deenxconsultancy.com/"
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-gold underline-offset-4 hover:underline"
+            >
+              Deenx Consultancy
+            </a>
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li><Link href="/privacy-policy" className="hover:text-white">Privacy Policy</Link></li>

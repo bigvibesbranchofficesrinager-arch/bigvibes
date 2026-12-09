@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   CheckCircle2,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import { SELECT_EVENT } from "@/components/QuoteButton";
 import { packageOptions } from "@/data/packages";
-import { pushEvent, trackLead } from "@/lib/tracking";
+import { pushEvent, queueLead } from "@/lib/tracking";
 import { LIMITS, validateEnquiry } from "@/lib/validation";
 import { defaultWhatsappMessage, whatsappLink } from "@/lib/site";
 
@@ -46,6 +47,7 @@ ${note}` : note) : v.message,
 // idPrefix keeps ids unique when the popup form and the section form are both
 // on the page. `listen` makes the section form accept prefill events.
 export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", initial, listen = true, onClose }) {
+  const router = useRouter();
   const [values, setValues] = useState(() => applyPrefill(empty, initial));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | submitting | success | error
@@ -88,7 +90,7 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
 
   async function onSubmit(e) {
     e.preventDefault();
-    if (status === "submitting") return;
+    if (status === "submitting" || status === "redirecting") return;
 
     const result = validateEnquiry(values, allowed);
     if (!result.valid) {
@@ -118,15 +120,17 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
 
       // Lead conversion fires only on a confirmed, saved enquiry.
       if (res.ok && data.ok === true && data.enquiryId) {
-        trackLead({
+        queueLead({
           enquiryId: data.enquiryId,
           formId,
           packagePreference: values.packagePreference,
           travellers: values.travellers ? Number(values.travellers) : undefined,
         });
-        setStatus("success");
-        setValues(empty);
-        setErrors({});
+        setStatus("redirecting");
+        // Close the popup first: the previous page stays mounted (hidden) after
+        // navigation, and an open dialog would keep the page scroll-locked.
+        onClose?.();
+        router.push("/thank-you", { scroll: false });
         return;
       }
 
@@ -189,7 +193,7 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
       </p>
     ) : null;
 
-  const labelCls = "mb-1 block text-[0.8125rem] font-medium text-navy";
+  const labelCls = "mb-0.5 block text-xs font-medium text-navy md:mb-1 md:text-[0.8125rem]";
   const inputCls =
     "field min-h-11 rounded-xl border-line bg-ivory/70 py-2 pl-11 focus:bg-white aria-invalid:border-[#b3261e] aria-invalid:bg-[#b3261e]/[0.03]";
   const iconCls = "pointer-events-none absolute top-1/2 left-4 size-[1.125rem] -translate-y-1/2 text-navy/50";
@@ -202,12 +206,12 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
       noValidate
       aria-labelledby={`${idPrefix}-form-title`}
       data-track-location="enquiry_form"
-      className="rounded-3xl bg-white p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] md:p-7"
+      className="rounded-3xl bg-white p-4 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] sm:p-5 md:p-7"
     >
-      <div className="mb-4 flex items-center justify-between gap-4 border-b border-line pb-4">
+      <div className="mb-3 flex items-center justify-between gap-4 border-b border-line pb-3 md:mb-4 md:pb-4">
         <div>
-          <h3 id={`${idPrefix}-form-title`} className="text-2xl">Get your free quote</h3>
-          <p className="mt-0.5 text-sm text-muted">Takes less than a minute to fill.</p>
+          <h3 id={`${idPrefix}-form-title`} className="text-xl md:text-2xl">Get your free quote</h3>
+          <p className="mt-0.5 hidden text-sm text-muted sm:block">Takes less than a minute to fill.</p>
         </div>
         {onClose ? (
           <button
@@ -225,7 +229,7 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
         )}
       </div>
 
-      <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2 md:gap-y-3">
         <div className="sm:col-span-2">
           <label htmlFor={`${idPrefix}-name`} className={labelCls}>Full name</label>
           <div className="relative">
@@ -270,10 +274,10 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
             <MessageSquareText aria-hidden="true" className="pointer-events-none absolute top-3 left-4 size-[1.125rem] text-navy/50" />
             <textarea
               {...fieldProps("message")}
-              rows={2}
+              rows={1}
               maxLength={LIMITS.message}
-              placeholder="Hotel category, places you'd like to visit, special occasions…"
-              className={`${inputCls} resize-y`}
+              placeholder="Hotel type, places to visit, occasion…"
+              className={`${inputCls} resize-y md:min-h-[4.5rem]`}
             />
           </div>
           {errorText("message")}
@@ -302,10 +306,10 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
 
       <button
         type="submit"
-        disabled={status === "submitting"}
-        className="btn btn-gold mt-4 min-h-12 w-full text-base disabled:cursor-wait disabled:opacity-80"
+        disabled={status === "submitting" || status === "redirecting"}
+        className="btn btn-gold mt-3 min-h-11 w-full text-base md:mt-4 md:min-h-12 disabled:cursor-wait disabled:opacity-80"
       >
-        {status === "submitting" ? (
+        {status === "submitting" || status === "redirecting" ? (
           <>
             <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> Sending enquiry…
           </>
@@ -313,7 +317,7 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
           "Get my free quote"
         )}
       </button>
-      <p className="mt-2.5 text-center text-xs text-muted">
+      <p className="mt-2 text-center text-xs text-muted md:mt-2.5">
         <ShieldCheck aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px]" />
         We use your details only to respond to this enquiry.{" "}
         <a href="/privacy-policy" className="underline">Privacy policy</a>

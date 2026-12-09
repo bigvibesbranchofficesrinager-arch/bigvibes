@@ -20,7 +20,7 @@ export default function PhotoCreditsPage() {
   return (
     <LegalPage title="Photo credits">
       <p>
-        Package and hotel photographs on this website are from Wikimedia Commons and were resized and cropped for
+        The photographs listed below are from Wikimedia Commons and were resized and cropped for
         the web. Each is used under the licence shown.
       </p>
       <ul className="!list-none !pl-0">
