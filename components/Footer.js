@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import SocialIcons from "@/components/SocialIcons";
 import { packages } from "@/data/packages";
 import { googleProfile, navLinks, site } from "@/lib/site";
 
@@ -20,6 +21,8 @@ export default function Footer({ linkBase = "" }) {
           <p className="mt-5 max-w-xs text-[0.9375rem] text-white/70">
             Customized Kashmir tour packages, hotels and houseboat stays, planned from Srinagar.
           </p>
+          <p className="mt-6 text-sm font-semibold text-white">Follow us</p>
+          <SocialIcons className="mt-3" />
         </div>
 
         <nav aria-label="Footer">
