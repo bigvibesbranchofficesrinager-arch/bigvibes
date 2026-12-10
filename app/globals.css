@@ -228,3 +228,4 @@ html:has(#quote-dialog[open]) {
     scroll-snap-align: start;
   }
 }
+

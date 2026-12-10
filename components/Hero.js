@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { ChevronDown, MapPin, Star } from "lucide-react";
+import GoogleMark from "@/components/GoogleMark";
 import HeroQuickQuote from "@/components/HeroQuickQuote";
 import QuoteButton from "@/components/QuoteButton";
 import heroImage from "@/public/images/hero-kashmir-winter.webp";
-import { googleProfile } from "@/lib/site";
+import { googleProfile, reviewCountLabel, site } from "@/lib/site";
 
 export default function Hero() {
   return (
@@ -35,14 +36,16 @@ export default function Hero() {
           <div className="max-w-xl [text-shadow:0_2px_12px_rgb(14_31_82/0.55)]">
             <p className="hero-rise flex items-center gap-3 text-[0.9375rem] font-medium text-white">
               <span aria-hidden="true" className="h-px w-8 bg-gold" />
-              Kashmir holidays, planned from Srinagar
+              <span>
+                Travel Agency in Srinagar<span className="hidden sm:inline">&nbsp;· Kashmir Holidays</span>
+              </span>
             </p>
             <h1 className="hero-rise mt-3 text-[clamp(2rem,1.5rem+2.8vw,3.75rem)] md:mt-4 leading-[1.08] text-white [animation-delay:80ms]">
-              Explore the Beauty of Kashmir
+              Kashmir Tour Packages <span className="text-gold">for Family &amp; Honeymoon</span>
             </h1>
             <p className="hero-rise mt-3 max-w-md text-[0.9375rem] text-white md:mt-5 md:text-lg [animation-delay:160ms]">
-              Discover unforgettable Kashmir holidays with thoughtfully planned stays, sightseeing and
-              local travel assistance.
+              Customized Kashmir holiday packages for families and couples, with hotels, Dal Lake
+              houseboats, Gulmarg, Pahalgam and Sonamarg sightseeing, planned by our local team in Srinagar.
             </p>
             <div className="hero-rise mt-6 flex gap-2.5 sm:gap-3 md:mt-8 [animation-delay:240ms]">
               <a href="#packages" data-cta="explore_packages" className="btn btn-gold min-w-0 [text-shadow:none] flex-1 whitespace-nowrap px-3 text-sm sm:flex-none sm:px-7 sm:text-base">
@@ -52,22 +55,11 @@ export default function Hero() {
                 Get Free Quote
               </QuoteButton>
             </div>
-            <a
-              href="#reviews"
-              data-cta="hero_google_rating"
-              className="hero-rise mt-5 inline-flex items-center gap-2 rounded-full bg-white/95 py-1.5 [text-shadow:none] pr-3.5 pl-2 text-sm text-navy shadow-sm transition-colors hover:bg-white [animation-delay:300ms]"
-            >
-              <span className="inline-flex size-6 items-center justify-center rounded-full bg-[#FBBC04]">
-                <Star aria-hidden="true" className="size-3.5 fill-white text-white" />
-              </span>
-              <span className="font-bold">{googleProfile.rating.toFixed(1)}</span>
-              <span className="text-muted">
-                on Google · {googleProfile.reviewCount} reviews
-              </span>
-            </a>
+            <GoogleRatingCard className="hero-rise mt-6 py-2.5 pr-4 pl-3 md:hidden [animation-delay:300ms]" />
           </div>
 
           <div className="hero-rise hidden md:block [animation-delay:320ms]">
+            <GoogleRatingCard compact className="mb-3 w-full justify-between gap-2.5 px-3.5 py-2" />
             <HeroQuickQuote />
           </div>
         </div>
@@ -86,5 +78,49 @@ export default function Hero() {
         </p>
       </div>
     </section>
+  );
+}
+
+// Google rating card: shown above the quick quote form on desktop and under the
+// hero buttons on mobile (where the form is hidden).
+function GoogleRatingCard({ className = "", compact = false }) {
+  return (
+    <a
+      href={googleProfile.profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-cta="hero_google_rating"
+      aria-label={`Rated ${googleProfile.rating.toFixed(1)} out of 5 on Google from ${googleProfile.reviewCount} reviews. Open our Google Business Profile`}
+      className={`inline-flex items-center ${compact ? "" : "gap-3"} rounded-2xl bg-white text-navy shadow-lg shadow-navy-deep/20 transition-transform [text-shadow:none] hover:-translate-y-0.5 ${className}`}
+    >
+      <GoogleMark className={`${compact ? "size-7" : "size-8"} shrink-0`} />
+      <span className="text-left leading-tight whitespace-nowrap">
+        <span className="flex items-center gap-1.5">
+          <span className="text-lg font-bold">{googleProfile.rating.toFixed(1)}</span>
+          <span className="flex" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => {
+              // Fill each star to match the real rating (4.8 = 4 full + 80%).
+              const fill = Math.max(0, Math.min(1, googleProfile.rating - i)) * 100;
+              return (
+                <span key={i} className="relative size-4">
+                  <Star className="absolute inset-0 size-4 fill-line text-line" />
+                  <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill}%` }}>
+                    <Star className="size-4 fill-[#FBBC04] text-[#FBBC04]" />
+                  </span>
+                </span>
+              );
+            })}
+          </span>
+        </span>
+        <span className={`block text-muted ${compact ? "text-[0.6875rem]" : "text-xs"}`}>
+          Google Rating · {reviewCountLabel(googleProfile.reviewCount)} reviews
+        </span>
+      </span>
+      <span aria-hidden="true" className="hidden h-8 w-px bg-line sm:block" />
+      <span className={`hidden text-left leading-tight whitespace-nowrap text-muted sm:block ${compact ? "text-[0.6875rem]" : "text-xs"}`}>
+        Google Business Profile
+        <span className="block font-semibold text-navy">{site.location.display}</span>
+      </span>
+    </a>
   );
 }
