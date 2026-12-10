@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { LoaderCircle, Phone, User, Users } from "lucide-react";
 import { pushEvent, queueLead } from "@/lib/tracking";
 import { LIMITS, validateEnquiry } from "@/lib/validation";
@@ -12,7 +11,6 @@ const FORM_ID = "hero_quick";
 const empty = { name: "", phone: "", travellers: "" };
 
 export default function HeroQuickQuote() {
-  const router = useRouter();
   const [values, setValues] = useState(empty);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | submitting | redirecting | error
@@ -73,7 +71,9 @@ export default function HeroQuickQuote() {
       if (res.ok && data.ok === true && data.enquiryId) {
         queueLead({ enquiryId: data.enquiryId, formId: FORM_ID, travellers });
         setStatus("redirecting");
-        router.push("/thank-you", { scroll: false });
+        // Full page load so GTM page-view triggers fire on /thank-you
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard navigation
+        window.location.assign("/thank-you");
         return;
       }
       if (data.errors) setErrors(data.errors);

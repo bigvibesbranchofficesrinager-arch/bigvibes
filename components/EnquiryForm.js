@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   CheckCircle2,
@@ -47,7 +46,6 @@ ${note}` : note) : v.message,
 // idPrefix keeps ids unique when the popup form and the section form are both
 // on the page. `listen` makes the section form accept prefill events.
 export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", initial, listen = true, onClose }) {
-  const router = useRouter();
   const [values, setValues] = useState(() => applyPrefill(empty, initial));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | submitting | success | error
@@ -130,7 +128,9 @@ export default function EnquiryForm({ idPrefix = "enq", formId = "enquiry", init
         // Close the popup first: the previous page stays mounted (hidden) after
         // navigation, and an open dialog would keep the page scroll-locked.
         onClose?.();
-        router.push("/thank-you", { scroll: false });
+        // Full page load so GTM page-view triggers fire on /thank-you
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard navigation
+        window.location.assign("/thank-you");
         return;
       }
 
